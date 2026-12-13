@@ -33,13 +33,18 @@
                 if (response.ok) {
                     const data = await response.json();
                     const user = data.user;
-
-                    navigation.style.display = "none";
+                    
                     welcomeMessage.textContent =
                         "Welcome, " + user.name + "! (" + user.role + ")";
+                    navigation.innerHTML =
+                        '<a href="/booking">Book Now</a>';
 
+                    navigation.style.display = "block";
                     logoutButton.style.display = "inline-block";
                 }
+
+                navigation.innerHTML = '<a href="/booking">Book Now</a> | <a href="/api/bookings">My Bookings</a>';
+                navigation.style.display = "block";
             } catch (error) {
                 console.error("Login check failed:", error);
             }
