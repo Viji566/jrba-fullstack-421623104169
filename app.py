@@ -9,13 +9,26 @@ import os
 
 app = Flask(__name__, template_folder="frontend/templates")
 
-app.config["SECRET_KEY"] = "change-this-to-a-random-secret-key"
-
 BASE_DIR = Path(__file__).resolve().parent
+
+APP_ENV = os.environ.get("APP_ENV", "development")
+SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-secret")
+
+if APP_ENV == "production":
+    if not SECRET_KEY or SECRET_KEY == "dev-only-secret":
+        raise RuntimeError("SECRET_KEY must be set in production")
+
+app.config.update(
+    SECRET_KEY=SECRET_KEY,
+    SESSION_COOKIE_SECURE=(APP_ENV == "production"),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax"
+)
+
 DATABASE = Path(
     os.environ.get(
         "DATABASE_PATH",
-        str(BASE_DIR / "sports_arena.db")
+        str(BASE_DIR / "arena.db")
     )
 )
 
@@ -138,8 +151,8 @@ def booking_page():
 @app.route("/api/health", methods=["GET"])
 def health():
     return jsonify({
-        "status": "healthy",
-        "message": "Aadukalam Sports Arena API is running"
+        "env": APP_ENV,
+        "status": "ok"
     })
 
 

@@ -1,5 +1,4 @@
 # Aadukalam Sports Arena
-
 Aadukalam Sports Arena is a full-stack web application designed to simplify sports court booking and management. Customers can explore available courts, check booking slots, calculate booking prices, and manage their reservations.
 
 ## Features
