@@ -14,3 +14,11 @@ def test_nine_pm_two_hours_is_invalid():
 
 def test_eight_pm_two_hours_is_valid():
     assert pricing.check_slot(20, 2) is None
+
+def test_gst_rounds_half_up():
+    result = pricing.quote(375, "2026-12-14", 7, 1)
+    assert result["gst"] == 68
+
+def test_gst_exact_amount():
+    result = pricing.quote(3200, "2026-12-14", 7, 1)
+    assert result["gst"] == 576     
