@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aadukalam Sports Arena</title>
+</head>
+<body>
+    <h1>Welcome to Aadukalam Sports Arena</h1>
+    <p>Your sports arena booking platform.</p>
+
+    <nav id="navigation">
+        <a href="/login">Login</a> |
+        <a href="/register">Register</a>
+    </nav>
+
+    <p id="welcomeMessage"></p>
+
+    <button id="logoutButton" style="display:none;">
+        Logout
+    </button>
+
+    <script>
+        async function checkLogin() {
+            const navigation = document.getElementById("navigation");
+            const welcomeMessage = document.getElementById("welcomeMessage");
+            const logoutButton = document.getElementById("logoutButton");
+
+            try {
+                const response = await fetch("/api/me");
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const user = data.user;
+
+                    navigation.style.display = "none";
+                    welcomeMessage.textContent =
+                        "Welcome, " + user.name + "! (" + user.role + ")";
+
+                    logoutButton.style.display = "inline-block";
+                }
+            } catch (error) {
+                console.error("Login check failed:", error);
+            }
+        }
+
+        document.getElementById("logoutButton").addEventListener("click", async function() {
+            const response = await fetch("/api/logout", {
+                method: "POST"
+            });
+
+            if (response.ok) {
+                window.location.reload();
+            }
+        });
+
+        checkLogin();
+    </script>
+</body>
+</html>
