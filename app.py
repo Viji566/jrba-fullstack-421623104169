@@ -5,13 +5,19 @@ import sqlite3
 from pathlib import Path
 import datetime
 import pricing
+import os 
 
 app = Flask(__name__, template_folder="frontend/templates")
 
 app.config["SECRET_KEY"] = "change-this-to-a-random-secret-key"
 
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE = BASE_DIR / "sports_arena.db"
+DATABASE = Path(
+    os.environ.get(
+        "DATABASE_PATH",
+        str(BASE_DIR / "sports_arena.db")
+    )
+)
 
 
 # Login Required Decorator
@@ -81,12 +87,12 @@ def staff_dashboard():
 # Database Connection
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(DATABASE)
+        database_path = app.config.get("DATABASE", DATABASE)
+        g.db = sqlite3.connect(database_path)
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
 
     return g.db
-
 
 # Close Database
 @app.teardown_appcontext

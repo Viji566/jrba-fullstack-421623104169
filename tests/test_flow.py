@@ -1,16 +1,13 @@
-
 import os
 import uuid
-
-os.environ["DATABASE_PATH"] = "test_flow.db"
-
 import pytest
 import app as arena
 
 
 @pytest.fixture
-def client():
+def client(tmp_path):
     arena.app.config["TESTING"] = True
+    arena.app.config["DATABASE"] = str(tmp_path / "test_flow.db")
 
     with arena.app.app_context():
         arena.init_db()

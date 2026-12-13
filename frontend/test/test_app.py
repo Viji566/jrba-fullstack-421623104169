@@ -1,12 +1,15 @@
-
 import pytest
-from app import app
+from app import app, init_db
 
 
 @pytest.fixture
-def client():
+def client(tmp_path):
     app.config["TESTING"] = True
     app.config["SECRET_KEY"] = "test-secret"
+    app.config["DATABASE"] = str(tmp_path / "test_app.db")
+
+    with app.app_context():
+        init_db()
 
     with app.test_client() as client:
         yield client
