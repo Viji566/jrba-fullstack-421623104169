@@ -121,10 +121,23 @@ def init_db():
     db = get_db()
 
     schema = (BASE_DIR / "schema.sql").read_text(encoding="utf-8")
-    seed = (BASE_DIR / "seed.sql").read_text(encoding="utf-8")
 
     db.executescript(schema)
-    db.executescript(seed)
+
+    user_exists = db.execute(
+        "SELECT 1 FROM users WHERE email = ?",
+        ("test@example.com",)
+    ).fetchone()
+
+    court_exists = db.execute(
+        "SELECT 1 FROM courts WHERE name = ?",
+        ("Football Court 1",)
+    ).fetchone()
+
+    if not user_exists and not court_exists:
+        seed = (BASE_DIR / "seed.sql").read_text(encoding="utf-8")
+        db.executescript(seed)
+
     db.commit()
 
 
@@ -597,6 +610,12 @@ def get_current_user():
 
 
 # Run Flask Application
+# Initialize database for production deployment
+if APP_ENV == "production":
+    with app.app_context():
+        init_db()
+
+
 # Run Flask Application
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=(APP_ENV != "production"))

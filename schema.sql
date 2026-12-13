@@ -1,6 +1,3 @@
-DROP TABLE IF EXISTS bookings;
-DROP TABLE IF EXISTS courts;
-DROP TABLE IF EXISTS users;
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS users (
